@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spanish Vocabulary Flashcards</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .header {
+            margin-bottom: 30px;
+        }
+        
+        .title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            color: #718096;
+            margin-bottom: 20px;
+        }
+        
+        .progress-bar {
+            background: #e2e8f0;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #48bb78, #38a169);
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+        
+        .progress-text {
+            font-size: 0.9rem;
+            color: #4a5568;
+            margin-bottom: 30px;
+        }
+        
+        .flashcard-container {
+            perspective: 1000px;
+            margin-bottom: 30px;
+        }
+        
+        .flashcard {
+            width: 100%;
+            height: 300px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            cursor: pointer;
+        }
+        
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+        
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 600;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .card-front {
+            background: linear-gradient(135deg, #4299e1, #3182ce);
+            color: white;
+        }
+        
+        .card-back {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+            transform: rotateY(180deg);
+        }
+        
+        .card-content {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .spanish-word {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .english-word {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .pronunciation {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            font-style: italic;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+        
+        .btn-secondary:hover {
+            background: #cbd5e0;
+            transform: translateY(-2px);
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2d3748;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #718096;
+            margin-top: 5px;
+        }
+        
+        .completion-message {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .completion-message.show {
+            display: block;
+        }
+        
+        @media (max-width: 640px) {
+            .game-container {
+                padding: 20px;
+            }
+            
+            .title {
+                font-size: 2rem;
+            }
+            
+            .flashcard {
+                height: 250px;
+            }
+            
+            .spanish-word {
+                font-size: 2rem;
+            }
+            
+            .english-word {
+                font-size: 1.5rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            .stats {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1 class="title">🇪🇸 Spanish Greetings</h1>
+            <p class="subtitle">Learn common Spanish greetings with interactive flashcards</p>
+            
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <p class="progress-text" id="progressText">Card 1 of 5</p>
+        </div>
+        
+        <div class="flashcard-container">
+            <div class="flashcard" id="flashcard">
+                <div class="card-face card-front">
+                    <div class="card-content">
+                        <div class="spanish-word" id="spanishWord">Hola</div>
+                        <div class="pronunciation" id="pronunciation">[OH-lah]</div>
+                    </div>
+                </div>
+                <div class="card-face card-back">
+                    <div class="card-content">
+                        <div class="english-word" id="englishWord">Hello</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="btn btn-secondary" id="flipBtn">🔄 Flip Card</button>
+            <button class="btn btn-primary" id="nextBtn">➡️ Next Card</button>
+            <button class="btn btn-secondary" id="prevBtn">⬅️ Previous</button>
+        </div>
+        
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-number" id="currentCard">1</div>
+                <div class="stat-label">Current Card</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number" id="totalCards">5</div>
+                <div class="stat-label">Total Cards</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number" id="cardsStudied">0</div>
+                <div class="stat-label">Cards Studied</div>
+            </div>
+        </div>
+        
+        <div class="completion-message" id="completionMessage">
+            <h2>🎉 ¡Felicidades!</h2>
+            <p>You've completed all the Spanish greeting flashcards! Great job learning these essential phrases.</p>
+            <button class="btn btn-primary" id="restartBtn" style="margin-top: 15px;">🔄 Start Over</button>
+        </div>
+    </div>
+
+    <script>
+        const flashcards = [
+            {
+                spanish: "Hola",
+                english: "Hello",
+                pronunciation: "[OH-lah]"
+            },
+            {
+                spanish: "Buenos días",
+                english: "Good morning",
+                pronunciation: "[BWAY-nohs DEE-ahs]"
+            },
+            {
+                spanish: "Buenas tardes",
+                english: "Good afternoon",
+                pronunciation: "[BWAY-nahs TAR-dehs]"
+            },
+            {
+                spanish: "Buenas noches",
+                english: "Good evening/night",
+                pronunciation: "[BWAY-nahs NOH-chehs]"
+            },
+            {
+                spanish: "Adiós",
+                english: "Goodbye",
+                pronunciation: "[ah-DYOHS]"
+            }
+        ];
+        
+        let currentCardIndex = 0;
+        let studiedCards = new Set();
+        let isFlipped = false;
+        
+        // DOM elements
+        const flashcard = document.getElementById('flashcard');
+        const spanishWord = document.getElementById('spanishWord');
+        const englishWord = document.getElementById('englishWord');
+        const pronunciation = document.getElementById('pronunciation');
+        const flipBtn = document.getElementById('flipBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const prevBtn = document.getElementById('prevBtn');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        const currentCardEl = document.getElementById('currentCard');
+        const totalCardsEl = document.getElementById('totalCards');
+        const cardsStudiedEl = document.getElementById('cardsStudied');
+        const completionMessage = document.getElementById('completionMessage');
+        const restartBtn = document.getElementById('restartBtn');
+        
+        function updateCard() {
+            const card = flashcards[currentCardIndex];
+            spanishWord.textContent = card.spanish;
+            englishWord.textContent = card.english;
+            pronunciation.textContent = card.pronunciation;
+            
+            // Reset flip state
+            isFlipped = false;
+            flashcard.classList.remove('flipped');
+            
+            // Update progress
+            const progress = ((currentCardIndex + 1) / flashcards.length) * 100;
+            progressFill.style.width = progress + '%';
+            progressText.textContent = `Card ${currentCardIndex + 1} of ${flashcards.length}`;
+            currentCardEl.textContent = currentCardIndex + 1;
+            
+            // Update navigation buttons
+            prevBtn.style.opacity = currentCardIndex === 0 ? '0.5' : '1';
+            prevBtn.disabled = currentCardIndex === 0;
+            
+            // Mark card as studied
+            studiedCards.add(currentCardIndex);
+            cardsStudiedEl.textContent = studiedCards.size;
+            
+            // Check if all cards completed
+            if (studiedCards.size === flashcards.length && currentCardIndex === flashcards.length - 1) {
+                setTimeout(() => {
+                    completionMessage.classList.add('show');
+                }, 500);
+            }
+        }
+        
+        function flipCard() {
+            isFlipped = !isFlipped;
+            flashcard.classList.toggle('flipped');
+        }
+        
+        function nextCard() {
+            if (currentCardIndex < flashcards.length - 1) {
+                currentCardIndex++;
+                updateCard();
+            }
+        }
+        
+        function prevCard() {
+            if (currentCardIndex > 0) {
+                currentCardIndex--;
+                updateCard();
+            }
+        }
+        
+        function restart() {
+            currentCardIndex = 0;
+            studiedCards.clear();
+            completionMessage.classList.remove('show');
+            updateCard();
+        }
+        
+        // Event listeners
+        flashcard.addEventListener('click', flipCard);
+        flipBtn.addEventListener('click', flipCard);
+        nextBtn.addEventListener('click', nextCard);
+        prevBtn.addEventListener('click', prevCard);
+        restartBtn.addEventListener('click', restart);
+        
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            switch(e.key) {
+                case ' ':
+                case 'Enter':
+                    e.preventDefault();
+                    flipCard();
+                    break;
+                case 'ArrowRight':
+                    nextCard();
+                    break;
+                case 'ArrowLeft':
+                    prevCard();
+                    break;
+            }
+        });
+        
+        // Initialize
+        totalCardsEl.textContent = flashcards.length;
+        updateCard();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9699594437920de1',t:'MTc1NDI2MTE2MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
